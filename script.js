@@ -303,7 +303,6 @@ function spin() {
   const { before, after, winner: wObj } = makeItems(wi, beforeCount);
 
   const startIdx = track.children.length;
-  let winnerEl;
 
   before.forEach(it => {
     const div = document.createElement('div');
@@ -317,7 +316,6 @@ function spin() {
     div.className = 'track-item ' + rarClass(wObj.rarity);
     div.innerHTML = `<span class="t-label">${esc(wObj.text)}</span><span class="t-bar"></span>`;
     track.appendChild(div);
-    winnerEl = div;
   }
 
   after.forEach(it => {
@@ -328,8 +326,7 @@ function spin() {
   });
 
   const winnerGlobalIdx = startIdx + beforeCount;
-  const maxOff = (cw - ITEM_W) / 2;
-  const endX = -(winnerGlobalIdx * ITEM_W) + co + (Math.random() * 2 - 1) * maxOff;
+  const endX = -(winnerGlobalIdx * ITEM_W) + co;
   const startX = oldCount === 0 ? 0 : currentX;
 
   track.style.transform = `translateX(${startX}px)`;
@@ -343,26 +340,31 @@ function spin() {
       if (p < 1) { requestAnimationFrame(anim); }
       else {
         track.style.transform = `translateX(${endX}px)`;
-        finish(winner, wr, winnerEl, winnerGlobalIdx);
+        finish(winner, wr, winnerGlobalIdx);
       }
     }
     requestAnimationFrame(anim);
   });
 }
 
-function finish(winner, rarityId, winnerEl, winnerIdx) {
+function finish(winner, rarityId, winnerIdx) {
   const all = track.querySelectorAll('.track-item');
   const winColor = rarColor(rarityId);
 
-  // найти элемент с текстом победителя, ближайший к ожидаемому индексу
-  let best = null, bestDist = Infinity;
-  Array.from(all).forEach((el, i) => {
-    if (el.querySelector('.t-label')?.textContent === winner) {
-      const d = Math.abs(i - (winnerIdx ?? -1));
-      if (d < bestDist) { bestDist = d; best = el; }
-    }
-  });
-  winnerEl = best || winnerEl;
+  let winnerEl = all[winnerIdx];
+  if (!winnerEl || winnerEl.querySelector('.t-label')?.textContent !== winner) {
+    // fallback: поиск ближайшего по тексту
+    console.warn('winnerIdx mismatch', { winner, winnerIdx, total: all.length,
+      actual: winnerEl?.querySelector('.t-label')?.textContent });
+    let best = null, bestDist = Infinity;
+    Array.from(all).forEach((el, i) => {
+      if (el.querySelector('.t-label')?.textContent === winner) {
+        const d = Math.abs(i - winnerIdx);
+        if (d < bestDist) { bestDist = d; best = el; }
+      }
+    });
+    winnerEl = best;
+  }
 
   all.forEach(el => {
     if (el === winnerEl) {
