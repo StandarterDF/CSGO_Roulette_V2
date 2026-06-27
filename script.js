@@ -326,7 +326,7 @@ function spin() {
   });
 
   const winnerGlobalIdx = startIdx + beforeCount;
-  const endX = -(winnerGlobalIdx * ITEM_W) + co;
+  const endX = -(winnerGlobalIdx * ITEM_W) + co + (Math.random() - 0.5) * ITEM_W * 0.6;
   const startX = oldCount === 0 ? 0 : currentX;
 
   track.style.transform = `translateX(${startX}px)`;
