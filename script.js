@@ -354,16 +354,15 @@ function finish(winner, rarityId, winnerEl, winnerIdx) {
   const all = track.querySelectorAll('.track-item');
   const winColor = rarColor(rarityId);
 
-  // fallback: проверка по индексу и тексту
-  if (winnerIdx !== undefined) {
-    const byIdx = all[winnerIdx];
-    if (byIdx && byIdx.querySelector('.t-label')?.textContent === winner) {
-      winnerEl = byIdx;
-    } else {
-      const match = Array.from(all).find(el => el.querySelector('.t-label')?.textContent === winner);
-      if (match) winnerEl = match;
+  // найти элемент с текстом победителя, ближайший к ожидаемому индексу
+  let best = null, bestDist = Infinity;
+  Array.from(all).forEach((el, i) => {
+    if (el.querySelector('.t-label')?.textContent === winner) {
+      const d = Math.abs(i - (winnerIdx ?? -1));
+      if (d < bestDist) { bestDist = d; best = el; }
     }
-  }
+  });
+  winnerEl = best || winnerEl;
 
   all.forEach(el => {
     if (el === winnerEl) {
