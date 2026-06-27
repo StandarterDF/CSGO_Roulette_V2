@@ -37,6 +37,8 @@ const spinBtn = $('spinBtn');
 const spinLabel = spinBtn.querySelector('.spin-label');
 const track = $('track');
 const trackWrap = $('trackWrap');
+const markerLine = $('markerLine');
+const markerArrow = $('markerArrow');
 const resultModal = $('resultModal');
 const resultItem = $('resultItem');
 const resultWho = $('resultWho');
@@ -326,7 +328,8 @@ function spin() {
   });
 
   const winnerGlobalIdx = startIdx + beforeCount;
-  const endX = -(winnerGlobalIdx * ITEM_W) + co + (Math.random() - 0.5) * ITEM_W * 0.6;
+  const maxOff = (cw - ITEM_W) / 2;
+  const endX = -(winnerGlobalIdx * ITEM_W) + co + (Math.random() * 2 - 1) * maxOff;
   const startX = oldCount === 0 ? 0 : currentX;
 
   track.style.transform = `translateX(${startX}px)`;
@@ -380,6 +383,9 @@ function finish(winner, rarityId, winnerIdx) {
     }
   });
   isSpinning = false; spinBtn.disabled = false; spinLabel.textContent = 'Открыть кейс';
+  // спрятать маркер — он всегда по центру, а победитель может быть в любом месте
+  if (markerLine) markerLine.style.opacity = '0';
+  if (markerArrow) markerArrow.style.opacity = '0';
   const who = settingsProfileInput.value.trim() || '';
   addHistory(winner, rarityId, who);
   showResult(winner, who);
@@ -392,7 +398,11 @@ function showResult(w, who) {
   resultModal.classList.remove('hidden');
 }
 
-function closeResult() { resultModal.classList.add('hidden'); }
+function closeResult() {
+  resultModal.classList.add('hidden');
+  if (markerLine) markerLine.style.opacity = '1';
+  if (markerArrow) markerArrow.style.opacity = '1';
+}
 
 /* ─── History ─── */
 
