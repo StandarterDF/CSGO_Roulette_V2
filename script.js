@@ -353,6 +353,19 @@ function spin() {
 function finish(winner, rarityId, winnerEl) {
   const all = track.querySelectorAll('.track-item');
   const winColor = rarColor(rarityId);
+
+  // отладка: дамп всех элементов
+  const dump = Array.from(all).map((el, i) => ({ i, text: el.querySelector('.t-label')?.textContent }));
+  const foundText = winnerEl?.querySelector('.t-label')?.textContent;
+  const expectedIdx = dump.findIndex(d => d.text === winner);
+  const actualIdx = dump.findIndex(d => d.text === foundText);
+  if (foundText !== winner || expectedIdx !== actualIdx) {
+    console.warn('winner DEBUG', { winner, expectedIdx, actualIdx, foundText, dump, winnerElText: foundText });
+    // fallback: найти элемент по тексту
+    const match = Array.from(all).find(el => el.querySelector('.t-label')?.textContent === winner);
+    if (match) winnerEl = match;
+  }
+
   all.forEach(el => {
     if (el === winnerEl) {
       el.style.borderColor = winColor;
