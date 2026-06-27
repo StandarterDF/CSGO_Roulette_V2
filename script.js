@@ -343,27 +343,26 @@ function spin() {
       if (p < 1) { requestAnimationFrame(anim); }
       else {
         track.style.transform = `translateX(${endX}px)`;
-        finish(winner, wr, winnerEl);
+        finish(winner, wr, winnerEl, winnerGlobalIdx);
       }
     }
     requestAnimationFrame(anim);
   });
 }
 
-function finish(winner, rarityId, winnerEl) {
+function finish(winner, rarityId, winnerEl, winnerIdx) {
   const all = track.querySelectorAll('.track-item');
   const winColor = rarColor(rarityId);
 
-  // отладка: дамп всех элементов
-  const dump = Array.from(all).map((el, i) => ({ i, text: el.querySelector('.t-label')?.textContent }));
-  const foundText = winnerEl?.querySelector('.t-label')?.textContent;
-  const expectedIdx = dump.findIndex(d => d.text === winner);
-  const actualIdx = dump.findIndex(d => d.text === foundText);
-  if (foundText !== winner || expectedIdx !== actualIdx) {
-    console.warn('winner DEBUG', { winner, expectedIdx, actualIdx, foundText, dump, winnerElText: foundText });
-    // fallback: найти элемент по тексту
-    const match = Array.from(all).find(el => el.querySelector('.t-label')?.textContent === winner);
-    if (match) winnerEl = match;
+  // fallback: проверка по индексу и тексту
+  if (winnerIdx !== undefined) {
+    const byIdx = all[winnerIdx];
+    if (byIdx && byIdx.querySelector('.t-label')?.textContent === winner) {
+      winnerEl = byIdx;
+    } else {
+      const match = Array.from(all).find(el => el.querySelector('.t-label')?.textContent === winner);
+      if (match) winnerEl = match;
+    }
   }
 
   all.forEach(el => {
